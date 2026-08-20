@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ritesh Patel — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080b;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.09);
+    --text: #f4f4f6;
+    --muted: #92929c;
+    --accent1: #7f5af0;
+    --accent2: #2cb67d;
+    --accent3: #ff8906;
+  }
+
+  html[data-theme="light"] {
+    --bg: #f7f6f3;
+    --surface: rgba(0,0,0,0.03);
+    --border: rgba(0,0,0,0.1);
+    --text: #14141a;
+    --muted: #63636c;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+
+  a { color: inherit; }
+
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    z-index: 100;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 2rem;
+    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--bg) 75%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+  }
+
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, color 0.25s ease;
+  }
+
+  .theme-toggle:hover {
+    transform: rotate(35deg);
+    border-color: var(--accent1);
+    color: var(--accent1);
+  }
+
+  section {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 6rem 2rem;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Hero */
+  .hero {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  .hero-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    margin: 0 0 1rem;
+    display: inline-block;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3), var(--accent1));
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientMove 8s linear infinite;
+    cursor: default;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease, animation-duration 0.35s ease;
+  }
+
+  .hero-name:hover {
+    transform: scale(1.03) rotate(-1deg);
+    filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent1) 55%, transparent));
+    animation-duration: 1.8s;
+  }
+
+  @keyframes gradientMove {
+    to { background-position: 300% center; }
+  }
+
+  .hero-role {
+    font-family: 'Courier New', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-block;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-desc {
+    max-width: 560px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 1.05rem;
+    margin-bottom: 2rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 1.75rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    overflow: hidden;
+    transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  /* Diagonal shine that sweeps across on hover — layered on top of
+     the scale/lift Motion already applies via JS, so it keeps working
+     even if the Motion CDN fails to load. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    left: -60%;
+    width: 40%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .btn:hover::after {
+    left: 130%;
+  }
+
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--accent1) 35%, transparent);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent1);
+    background: color-mix(in srgb, var(--accent1) 12%, transparent);
+  }
+
+  /* Reveal utility — Motion sets opacity/transform via animate(),
+     this just avoids a flash-of-unstyled-content before JS runs */
+  .reveal {
+    opacity: 0;
+  }
+
+  /* About */
+  .about-text {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 680px;
+  }
+
+  .about-text strong { color: var(--text); }
+
+  /* Skills marquee */
+  .marquee {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.1rem 0;
+    white-space: nowrap;
+    margin: 4rem 0;
+  }
+
+  .marquee-track {
+    display: inline-flex;
+    gap: 3rem;
+    animation: scroll 16s linear infinite;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* One repeatable group of skills. JS clones this element enough
+     times to always cover 2x the viewport width, and sets
+     --marquee-distance to its exact measured pixel width (+ gap) so
+     the loop point never runs out of content. */
+  .marquee-set {
+    display: inline-flex;
+    gap: 3rem;
+    flex-shrink: 0;
+  }
+
+  @keyframes scroll {
+    to { transform: translateX(calc(-1 * var(--marquee-distance, 50%))); }
+  }
+
+  /* Projects — bento grid */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  .project-card {
+    grid-column: span 2;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.75rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 200px;
+  }
+
+  .project-card.wide { grid-column: span 4; min-height: 160px; }
+
+  .project-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    margin: 0 0 0.5rem;
+    font-size: 1.3rem;
+  }
+
+  .project-card p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .project-link {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent1);
+    display: inline-block;
+    transition: letter-spacing 0.25s ease, color 0.25s ease;
+  }
+
+  .project-card:hover .project-link {
+    letter-spacing: 0.03em;
+    color: var(--accent2);
+  }
+
+  @media (max-width: 700px) {
+    .bento { grid-template-columns: 1fr; }
+    .project-card, .project-card.wide { grid-column: span 1; }
+  }
+
+  @media (max-width: 640px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-logo { font-size: 0.95rem; }
+    .nav-links { gap: 1rem; font-size: 0.8rem; }
+    section { padding: 3.5rem 1.25rem; }
+    .hero { padding-top: 3rem; padding-bottom: 3rem; }
+    .contact-card { padding: 2rem 1.5rem; }
+  }
+
+  @media (max-width: 420px) {
+    .nav-links { gap: 0.65rem; }
+  }
+
+  /* Active section indicator in the nav */
+  .nav-links a.active {
+    color: var(--text);
+  }
+
+  /* Contact */
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem;
+    text-align: center;
+  }
+
+  .contact-card h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    margin: 0 0 1rem;
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Scroll-linked background orbs — pure CSS transform driven by a
+     --scroll-progress custom property the script updates on scroll,
+     so this works with or without the Motion CDN. */
+  .bg-orbs {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.35;
+    will-change: transform;
+    transition: opacity 0.4s ease;
+  }
+
+  html[data-theme="light"] .orb {
+    opacity: 0.2;
+  }
+
+  .orb-1 {
+    width: 420px;
+    height: 420px;
+    background: var(--accent1);
+    top: -120px;
+    left: -100px;
+    transform: translateY(calc(var(--scroll-progress, 0) * 260px)) rotate(calc(var(--scroll-progress, 0) * 120deg));
+  }
+
+  .orb-2 {
+    width: 380px;
+    height: 380px;
+    background: var(--accent2);
+    top: 45%;
+    right: -140px;
+    transform: translateY(calc(var(--scroll-progress, 0) * -220px)) rotate(calc(var(--scroll-progress, 0) * -100deg));
+  }
+
+  .orb-3 {
+    width: 320px;
+    height: 320px;
+    background: var(--accent3);
+    bottom: -140px;
+    left: 30%;
+    transform: translateY(calc(var(--scroll-progress, 0) * -180px)) scale(calc(1 + var(--scroll-progress, 0) * 0.25));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb {
+      transform: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav>
+  <div class="nav-logo">RITESH PATEL</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">◐</button>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="eyebrow">Available for work</div>
+  <h1 class="hero-name">Ritesh Patel</h1>
+  <div class="hero-role" data-text="FULL-STACK DEVELOPER">FULL-STACK DEVELOPER</div>
+  <p class="hero-desc">
+    I build fast, accessible interfaces with a focus on motion and detail.
+    Currently studying software development at SAIT.
+  </p>
+  <div class="hero-actions">
+    <a href="#work" class="btn btn-primary">View work →</a>
+    <a href="#contact" class="btn btn-ghost">Get in touch</a>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="eyebrow reveal">About</div>
+  <p class="about-text reveal">
+    I'm a <strong>developer and designer</strong> who likes turning ideas into
+    interfaces people enjoy using. I care about the small details — the
+    hover state that feels right, the animation that doesn't get in the way,
+    the layout that just makes sense. Outside of code, I'm usually
+    <strong>exploring new tools and tinkering on side projects</strong>.
+  </p>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-set">
+      <span>HTML</span><span>CSS</span><span>JavaScript</span><span>React</span><span>Node.js</span><span>Figma</span><span>Git</span>
+    </div>
+  </div>
+</div>
+
+<!-- Work -->
+<section id="work">
+  <div class="eyebrow reveal">Selected work</div>
+  <div class="bento">
+    <div class="project-card wide reveal">
+      <div>
+        <div class="project-tag">Team project</div>
+        <h3>Layrd — Capstone Project</h3>
+        <p>Cake-in-a-can & espresso shots storefront, built as a SAIT capstone team project.</p>
+      </div>
+      <a href="https://layrd.vercel.app" target="_blank" rel="noopener" class="project-link">View project →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="contact-card reveal">
+    <div class="eyebrow">Get in touch</div>
+    <h2>Let's build something.</h2>
+    <p style="color: var(--muted); margin: 0;">
+      Open to internships and freelance work — reach out at
+      <strong>patelriteshkumarh@gmail.com</strong>
+    </p>
+    <div class="contact-links">
+      <a href="mailto:patelriteshkumarh@gmail.com" class="btn btn-primary">Email me</a>
+      <a href="https://www.linkedin.com/in/riteshpatel1704" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn</a>
+      <a href="https://github.com/riteshpatel1704" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>Built by Ritesh Patel · 2026</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<script>
+  // Theme toggle and nav behavior must work even if the Motion CDN is
+  // slow, blocked, or offline — so they're wired up unconditionally,
+  // before anything that touches the `Motion` global is attempted.
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  root.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+  toggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+  });
+
+  // Active-section highlight in the nav, plain IntersectionObserver —
+  // no animation library dependency.
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const sections = Array.from(navLinks)
+    .map((a) => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+
+  if (sections.length && 'IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${entry.target.id}`));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach((s) => sectionObserver.observe(s));
+  }
+
+  // Scroll-linked background orbs — plain scroll listener updating a
+  // CSS custom property, rAF-throttled. No dependency on the Motion
+  // CDN, so the background keeps animating even if that script fails.
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) {
+    let ticking = false;
+    const updateScrollProgress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? window.scrollY / max : 0;
+      root.style.setProperty('--scroll-progress', progress.toFixed(4));
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(updateScrollProgress);
+        ticking = true;
+      }
+    }, { passive: true });
+    updateScrollProgress();
+  }
+
+  // Seamless tech-stack marquee: clone the one real skill group enough
+  // times to always cover 2x the visible width, and drive the loop by
+  // a measured pixel distance (not a hardcoded -50%) so it never runs
+  // out of content mid-loop, at any screen size.
+  (function setupMarquee() {
+    const track = document.getElementById('marqueeTrack');
+    if (!track) return;
+    const wrap = track.parentElement;
+    const original = track.querySelector('.marquee-set');
+    if (!original) return;
+
+    function build() {
+      track.querySelectorAll('.marquee-set').forEach((el, i) => { if (i > 0) el.remove(); });
+      const gapPx = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const setWidth = original.getBoundingClientRect().width;
+      if (!setWidth) return;
+      const distance = setWidth + gapPx;
+      track.style.setProperty('--marquee-distance', `${distance}px`);
+
+      let total = setWidth;
+      while (total < wrap.clientWidth * 2) {
+        track.appendChild(original.cloneNode(true));
+        total += distance;
+      }
+    }
+
+    build();
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(build, 200);
+    });
+  })();
+
+  if (typeof Motion === 'undefined') {
+    // Motion never loaded (CDN blocked/offline) — make sure every
+    // .reveal element is still visible instead of stuck at opacity: 0.
+    document.querySelectorAll('.reveal').forEach((el) => { el.style.opacity = '1'; });
+  } else {
+    const { animate, inView, stagger, scroll } = Motion;
+
+    // This CDN build doesn't ship a `hover()` gesture helper, so hover
+    // interactions are wired via native pointer events driving animate().
+    function hover(selector, { onHoverStart, onHoverEnd }) {
+      document.querySelectorAll(selector).forEach((el) => {
+        el.addEventListener('mouseenter', (e) => onHoverStart({ currentTarget: el }));
+        el.addEventListener('mouseleave', (e) => onHoverEnd({ currentTarget: el }));
+      });
+    }
+
+    // Scroll progress bar
+    scroll(animate('#progressBar', { scaleX: [0, 1] }, { ease: 'linear' }));
+
+    // Scroll-triggered reveals — sections fade + rise once, staggered
+    // for groups like the project cards.
+    inView('.hero-name, .hero-role, .hero-desc, .hero-actions', (info) => {
+      animate(info.target, { opacity: [0, 1], y: [16, 0] }, { duration: 0.6, easing: [0.16, 1, 0.3, 1] });
+    }, { amount: 0.6 });
+
+    document.querySelectorAll('section').forEach((section) => {
+      const items = section.querySelectorAll('.reveal');
+      if (!items.length) return;
+      inView(section, () => {
+        animate(items, { opacity: [0, 1], y: [24, 0] }, { delay: stagger(0.12), duration: 0.7, easing: [0.16, 1, 0.3, 1] });
+      }, { amount: 0.3 });
+    });
+
+    // Hover: buttons lift and scale slightly
+    hover('.btn', {
+      onHoverStart: (e) => animate(e.currentTarget, { scale: 1.04, y: -2 }, { duration: 0.2 }),
+      onHoverEnd: (e) => animate(e.currentTarget, { scale: 1, y: 0 }, { duration: 0.2 })
+    });
+
+    // Hover: project cards lift with a soft shadow-like border glow
+    hover('.project-card', {
+      onHoverStart: (e) => animate(e.currentTarget, { scale: 1.015, y: -4 }, { duration: 0.25 }),
+      onHoverEnd: (e) => animate(e.currentTarget, { scale: 1, y: 0 }, { duration: 0.25 })
+    });
+
+    // Hover: nav links fade brighter
+    hover('.nav-links a', {
+      onHoverStart: (e) => animate(e.currentTarget, { opacity: 1 }, { duration: 0.15 }),
+      onHoverEnd: (e) => animate(e.currentTarget, { opacity: 0.7 }, { duration: 0.15 })
+    });
+  }
+
+  // Scramble/decode effect on the role tagline
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const roleEl = document.querySelector('.hero-role');
+  const original = roleEl.dataset.text;
+  let scrambleInterval;
+  roleEl.addEventListener('mouseenter', () => {
+    let iteration = 0;
+    clearInterval(scrambleInterval);
+    scrambleInterval = setInterval(() => {
+      roleEl.textContent = original.split('').map((letter, index) => {
+        if (letter === ' ') return ' ';
+        if (index < iteration) return original[index];
+        return chars[Math.floor(Math.random() * chars.length)];
+      }).join('');
+      if (iteration >= original.length) clearInterval(scrambleInterval);
+      iteration += 1 / 2;
+    }, 30);
+  });
+</script>
+
+</body>
+</html>

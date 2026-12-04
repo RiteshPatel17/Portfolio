@@ -3,701 +3,814 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ritesh Patel — Portfolio</title>
+<title>Ritesh Patel — Full-Stack Developer</title>
+<meta name="description" content="Ritesh Patel — full-stack developer in Calgary. SAIT Software Development graduate building full-stack web apps with React, Next.js, TypeScript and Supabase.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  // Set theme before paint to avoid a flash of the wrong theme
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (light ? 'light' : 'dark'));
+  })();
+</script>
 <style>
   :root {
     --bg: #08080b;
-    --surface: rgba(255,255,255,0.04);
+    --bg-2: #0f0f14;
+    --surface: rgba(255,255,255,0.035);
+    --surface-hover: rgba(255,255,255,0.06);
     --border: rgba(255,255,255,0.09);
+    --border-strong: rgba(255,255,255,0.18);
     --text: #f4f4f6;
-    --muted: #92929c;
+    --muted: #9a9aa5;
     --accent1: #7f5af0;
     --accent2: #2cb67d;
     --accent3: #ff8906;
+    --radius: 20px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --display: 'Space Grotesk', system-ui, sans-serif;
   }
 
   html[data-theme="light"] {
     --bg: #f7f6f3;
-    --surface: rgba(0,0,0,0.03);
-    --border: rgba(0,0,0,0.1);
+    --bg-2: #efede8;
+    --surface: rgba(0,0,0,0.025);
+    --surface-hover: rgba(0,0,0,0.05);
+    --border: rgba(0,0,0,0.09);
+    --border-strong: rgba(0,0,0,0.2);
     --text: #14141a;
-    --muted: #63636c;
+    --muted: #5e5e68;
   }
 
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
     font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
     transition: background-color 0.4s ease, color 0.4s ease;
   }
 
   a { color: inherit; }
+  ::selection { background: var(--accent1); color: #fff; }
 
+  :focus-visible {
+    outline: 2px solid var(--accent1);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .skip-link {
+    position: absolute; left: 1rem; top: -100px;
+    background: var(--text); color: var(--bg);
+    padding: 0.6rem 1rem; border-radius: 8px; z-index: 200;
+    font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  /* Scroll progress */
   .progress-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 3px;
-    width: 100%;
+    position: fixed; top: 0; left: 0; height: 3px; width: 100%;
     background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
-    transform: scaleX(0);
+    transform: scaleX(var(--scroll-progress, 0));
     transform-origin: 0 50%;
     z-index: 100;
   }
 
+  /* Subtle grid texture */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    opacity: 0.5;
+  }
+
+  .bg-orbs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.28; will-change: transform; }
+  html[data-theme="light"] .orb { opacity: 0.16; }
+  .orb-1 { width: 440px; height: 440px; background: var(--accent1); top: -140px; left: -120px;
+    transform: translateY(calc(var(--scroll-progress, 0) * 260px)); }
+  .orb-2 { width: 380px; height: 380px; background: var(--accent2); top: 45%; right: -160px;
+    transform: translateY(calc(var(--scroll-progress, 0) * -220px)); }
+  .orb-3 { width: 320px; height: 320px; background: var(--accent3); bottom: -160px; left: 30%;
+    transform: translateY(calc(var(--scroll-progress, 0) * -180px)); }
+
+  /* Nav */
   nav {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1.25rem 2rem;
-    backdrop-filter: blur(10px);
-    background: color-mix(in srgb, var(--bg) 75%, transparent);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
     border-bottom: 1px solid var(--border);
   }
-
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.9rem 2rem;
+  }
   .nav-logo {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 1.1rem;
+    font-family: var(--display); font-weight: 700; font-size: 1rem;
+    text-decoration: none; display: flex; align-items: center; gap: 0.6rem;
   }
-
-  .nav-links {
-    display: flex;
-    gap: 1.75rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-size: 0.9rem;
-    font-weight: 500;
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff; font-size: 0.85rem; letter-spacing: -0.02em;
   }
-
+  .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-links { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; font-weight: 500; }
   .nav-links a {
-    text-decoration: none;
-    color: var(--muted);
+    text-decoration: none; color: var(--muted);
+    padding: 0.45rem 0.8rem; border-radius: 999px;
+    transition: color 0.2s ease, background-color 0.2s ease;
   }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--text); background: var(--surface-hover); }
 
   .theme-toggle {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    cursor: pointer; display: grid; place-items: center; font-size: 1rem;
     transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, color 0.25s ease;
   }
+  .theme-toggle:hover { transform: rotate(35deg); border-color: var(--accent1); color: var(--accent1); }
 
-  .theme-toggle:hover {
-    transform: rotate(35deg);
-    border-color: var(--accent1);
-    color: var(--accent1);
-  }
+  /* Layout */
+  main section { max-width: 1080px; margin: 0 auto; padding: 6rem 2rem; }
 
-  section {
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 6rem 2rem;
-  }
-
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
   .eyebrow {
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent1);
-    font-weight: 700;
-    margin-bottom: 0.75rem;
+    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent1); font-weight: 700; margin: 0 0 0.6rem;
   }
+  .section-title {
+    font-family: var(--display); font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 700; line-height: 1.1; margin: 0; letter-spacing: -0.02em;
+  }
+  .section-note { color: var(--muted); font-size: 0.9rem; margin: 0; }
 
   /* Hero */
-  .hero {
-    padding-top: 5rem;
-    padding-bottom: 5rem;
+  .hero { padding-top: 7rem !important; padding-bottom: 5rem !important; }
+  .status {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    font-size: 0.8rem; font-weight: 600; color: var(--muted);
+    padding: 0.4rem 0.85rem 0.4rem 0.7rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    margin-bottom: 1.75rem;
   }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); position: relative; }
+  .status-dot::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent2);
+    animation: ping 2s var(--ease) infinite;
+  }
+  @keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
 
   .hero-name {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(2.5rem, 7vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1.05;
-    margin: 0 0 1rem;
-    display: inline-block;
+    font-family: var(--display);
+    font-size: clamp(3rem, 9vw, 6rem);
+    font-weight: 700; line-height: 0.98; letter-spacing: -0.035em;
+    margin: 0 0 1.25rem;
+  }
+  .gradient-text {
     background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3), var(--accent1));
     background-size: 300% auto;
-    -webkit-background-clip: text;
+    -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: gradientMove 8s linear infinite;
-    cursor: default;
-    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease, animation-duration 0.35s ease;
+    animation: gradientMove 10s linear infinite;
   }
-
-  .hero-name:hover {
-    transform: scale(1.03) rotate(-1deg);
-    filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent1) 55%, transparent));
-    animation-duration: 1.8s;
-  }
-
-  @keyframes gradientMove {
-    to { background-position: 300% center; }
-  }
+  @keyframes gradientMove { to { background-position: 300% center; } }
 
   .hero-role {
-    font-family: 'Courier New', monospace;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--muted);
-    cursor: pointer;
-    display: inline-block;
-    margin-bottom: 1.25rem;
+    font-family: var(--mono); font-size: 1rem; font-weight: 700;
+    color: var(--text); margin: 0 0 1.5rem;
+    display: inline-flex; align-items: center; gap: 0.5rem;
   }
+  .hero-role .prompt { color: var(--accent2); }
+  .hero-role .cursor { width: 9px; height: 1.1em; background: var(--accent1); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
 
-  .hero-desc {
-    max-width: 560px;
-    color: var(--muted);
-    line-height: 1.7;
-    font-size: 1.05rem;
-    margin-bottom: 2rem;
+  .hero-desc { max-width: 580px; color: var(--muted); font-size: 1.1rem; margin: 0 0 2.25rem; }
+  .hero-desc strong { color: var(--text); font-weight: 600; }
+
+  .hero-actions { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+
+  .hero-meta {
+    display: flex; gap: 2.5rem; flex-wrap: wrap;
+    margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border);
   }
+  .meta-item .label { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .meta-item .value { font-weight: 600; margin-top: 0.2rem; }
 
-  .hero-actions {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
+  /* Buttons */
   .btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.9rem 1.75rem;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-decoration: none;
-    cursor: pointer;
-    border: 1px solid transparent;
-    overflow: hidden;
-    transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    position: relative; display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.85rem 1.5rem; border-radius: 999px;
+    font-weight: 600; font-size: 0.9rem; text-decoration: none; cursor: pointer;
+    border: 1px solid transparent; overflow: hidden;
+    transition: transform 0.25s var(--ease), border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
   }
-
-  /* Diagonal shine that sweeps across on hover — layered on top of
-     the scale/lift Motion already applies via JS, so it keeps working
-     even if the Motion CDN fails to load. */
+  .btn:hover { transform: translateY(-2px); }
   .btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    left: -60%;
-    width: 40%;
-    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-    transform: skewX(-20deg);
-    transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    pointer-events: none;
+    content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+    transform: skewX(-20deg); transition: left 0.6s var(--ease); pointer-events: none;
   }
+  .btn:hover::after { left: 130%; }
+  .btn .arrow { transition: transform 0.25s var(--ease); }
+  .btn:hover .arrow { transform: translateX(3px); }
+  .btn-primary { background: var(--text); color: var(--bg); }
+  .btn-primary:hover { box-shadow: 0 10px 30px color-mix(in srgb, var(--accent1) 40%, transparent); }
+  .btn-ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--accent1); background: color-mix(in srgb, var(--accent1) 12%, transparent); }
 
-  .btn:hover::after {
-    left: 130%;
-  }
-
-  .btn-primary {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .btn-primary:hover {
-    box-shadow: 0 10px 30px color-mix(in srgb, var(--accent1) 35%, transparent);
-  }
-
-  .btn-ghost {
-    background: transparent;
-    border-color: var(--border);
-    color: var(--text);
-  }
-
-  .btn-ghost:hover {
-    border-color: var(--accent1);
-    background: color-mix(in srgb, var(--accent1) 12%, transparent);
-  }
-
-  /* Reveal utility — Motion sets opacity/transform via animate(),
-     this just avoids a flash-of-unstyled-content before JS runs */
-  .reveal {
-    opacity: 0;
-  }
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); transition-delay: var(--d, 0s); }
+  .reveal.in { opacity: 1; transform: none; }
+  .no-js .reveal { opacity: 1; transform: none; }
 
   /* About */
-  .about-text {
-    font-size: 1.15rem;
-    line-height: 1.8;
-    color: var(--muted);
-    max-width: 680px;
+  .about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: start; }
+  .about-text { font-size: 1.15rem; line-height: 1.8; color: var(--muted); margin: 0 0 1.25rem; }
+  .about-text strong { color: var(--text); font-weight: 600; }
+  .info-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.5rem;
   }
+  .info-row { display: flex; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+  .info-row:first-child { padding-top: 0; }
+  .info-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .info-icon {
+    flex-shrink: 0; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--accent1) 14%, transparent); color: var(--accent1); font-size: 1rem;
+  }
+  .info-row:nth-child(2) .info-icon { background: color-mix(in srgb, var(--accent2) 14%, transparent); color: var(--accent2); }
+  .info-row:nth-child(3) .info-icon { background: color-mix(in srgb, var(--accent3) 14%, transparent); color: var(--accent3); }
+  .info-title { font-weight: 600; font-size: 0.95rem; }
+  .info-sub { color: var(--muted); font-size: 0.85rem; }
 
-  .about-text strong { color: var(--text); }
-
-  /* Skills marquee */
+  /* Marquee */
   .marquee {
-    overflow: hidden;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 1.1rem 0;
-    white-space: nowrap;
-    margin: 4rem 0;
+    overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 1.1rem 0; white-space: nowrap;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   }
-
   .marquee-track {
-    display: inline-flex;
-    gap: 3rem;
-    animation: scroll 16s linear infinite;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--muted);
+    display: inline-flex; gap: 3rem;
+    animation: scroll 28s linear infinite;
+    font-family: var(--display); font-size: 1.35rem; font-weight: 600; color: var(--muted);
   }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .marquee-set { display: inline-flex; gap: 3rem; flex-shrink: 0; }
+  .marquee-set span { display: inline-flex; align-items: center; gap: 3rem; }
+  .marquee-set span::after { content: "✦"; font-size: 0.8rem; color: var(--accent1); }
+  @keyframes scroll { to { transform: translateX(calc(-1 * var(--marquee-distance, 50%))); } }
 
-  /* One repeatable group of skills. JS clones this element enough
-     times to always cover 2x the viewport width, and sets
-     --marquee-distance to its exact measured pixel width (+ gap) so
-     the loop point never runs out of content. */
-  .marquee-set {
-    display: inline-flex;
-    gap: 3rem;
-    flex-shrink: 0;
-  }
-
-  @keyframes scroll {
-    to { transform: translateX(calc(-1 * var(--marquee-distance, 50%))); }
-  }
-
-  /* Projects — bento grid */
-  .bento {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-  }
+  /* Projects */
+  .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
 
   .project-card {
-    grid-column: span 2;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 1.75rem;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 200px;
+    position: relative; display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.35s var(--ease), border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.35s var(--ease);
   }
+  .project-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    box-shadow: 0 20px 50px -20px color-mix(in srgb, var(--card-accent, var(--accent1)) 45%, transparent);
+  }
+  .project-card.featured { grid-column: span 2; flex-direction: row; }
+  .project-card.featured .project-visual { flex: 1.1; min-height: 300px; }
+  .project-card.featured .project-body { flex: 1; }
 
-  .project-card.wide { grid-column: span 4; min-height: 160px; }
+  /* Pure-CSS cover art so the page has no image dependencies */
+  .project-visual {
+    position: relative; min-height: 200px; overflow: hidden;
+    background:
+      radial-gradient(circle at 25% 30%, color-mix(in srgb, var(--card-accent) 55%, transparent), transparent 55%),
+      radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--card-accent-2) 45%, transparent), transparent 55%),
+      var(--bg-2);
+    border-bottom: 1px solid var(--border);
+    display: grid; place-items: center;
+  }
+  .project-card.featured .project-visual { border-bottom: 0; border-right: 1px solid var(--border); }
+  .visual-label {
+    font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.4rem);
+    letter-spacing: -0.04em; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,0.35);
+    transition: transform 0.5s var(--ease);
+  }
+  .project-card:hover .visual-label { transform: scale(1.06) rotate(-2deg); }
 
+  /* Small decorative "cards" for the card-game cover */
+  .mini-cards { position: absolute; inset: 0; pointer-events: none; }
+  .mini-cards i {
+    position: absolute; width: 58px; height: 82px; border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.55);
+    background: linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05));
+    transition: transform 0.5s var(--ease);
+  }
+  .mini-cards i:nth-child(1) { left: 12%; top: 18%; transform: rotate(-14deg); }
+  .mini-cards i:nth-child(2) { right: 12%; top: 22%; transform: rotate(12deg); }
+  .mini-cards i:nth-child(3) { right: 22%; bottom: 12%; transform: rotate(-6deg); }
+  .project-card:hover .mini-cards i:nth-child(1) { transform: rotate(-22deg) translate(-6px, -4px); }
+  .project-card:hover .mini-cards i:nth-child(2) { transform: rotate(20deg) translate(6px, -4px); }
+  .project-card:hover .mini-cards i:nth-child(3) { transform: rotate(-2deg) translateY(4px); }
+
+  .project-body { padding: 1.75rem; display: flex; flex-direction: column; gap: 0.9rem; flex: 1; }
+  .project-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .project-tag {
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent2);
-    font-weight: 700;
-    margin-bottom: 0.75rem;
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--card-accent, var(--accent2)); font-weight: 700;
   }
+  .project-num { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+  .project-card h3 { font-family: var(--display); margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; line-height: 1.2; }
+  .project-card p { color: var(--muted); font-size: 0.95rem; margin: 0; }
+  .project-points { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .project-points li { color: var(--muted); font-size: 0.9rem; padding-left: 1.1rem; position: relative; }
+  .project-points li::before { content: "→"; position: absolute; left: 0; color: var(--card-accent, var(--accent1)); }
 
-  .project-card h3 {
-    font-family: 'Space Grotesk', sans-serif;
-    margin: 0 0 0.5rem;
-    font-size: 1.3rem;
-  }
-
-  .project-card p {
-    color: var(--muted);
-    font-size: 0.9rem;
-    line-height: 1.5;
-    margin: 0;
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: auto; padding-top: 0.5rem; }
+  .tags span {
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+    padding: 0.3rem 0.65rem; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted);
   }
 
   .project-link {
-    margin-top: 1rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--accent1);
-    display: inline-block;
-    transition: letter-spacing 0.25s ease, color 0.25s ease;
+    font-size: 0.88rem; font-weight: 600; color: var(--text); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start;
   }
-
-  .project-card:hover .project-link {
-    letter-spacing: 0.03em;
-    color: var(--accent2);
-  }
-
-  @media (max-width: 700px) {
-    .bento { grid-template-columns: 1fr; }
-    .project-card, .project-card.wide { grid-column: span 1; }
-  }
-
-  @media (max-width: 640px) {
-    nav { padding: 1rem 1.25rem; }
-    .nav-logo { font-size: 0.95rem; }
-    .nav-links { gap: 1rem; font-size: 0.8rem; }
-    section { padding: 3.5rem 1.25rem; }
-    .hero { padding-top: 3rem; padding-bottom: 3rem; }
-    .contact-card { padding: 2rem 1.5rem; }
-  }
-
-  @media (max-width: 420px) {
-    .nav-links { gap: 0.65rem; }
-  }
-
-  /* Active section indicator in the nav */
-  .nav-links a.active {
-    color: var(--text);
-  }
+  .project-link .arrow { transition: transform 0.25s var(--ease); }
+  .project-card:hover .project-link .arrow { transform: translate(3px, -3px); }
+  /* Stretch the link so the whole card is clickable */
+  .project-link.stretched::before { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .project-status { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
 
   /* Contact */
   .contact-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 3rem;
-    text-align: center;
+    position: relative; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 28px;
+    padding: 4rem 2rem; text-align: center;
   }
-
-  .contact-card h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    margin: 0 0 1rem;
-  }
-
-  .contact-links {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-top: 1.5rem;
-  }
-
-  footer {
-    text-align: center;
-    padding: 2rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-    border-top: 1px solid var(--border);
-  }
-
-  /* Scroll-linked background orbs — pure CSS transform driven by a
-     --scroll-progress custom property the script updates on scroll,
-     so this works with or without the Motion CDN. */
-  .bg-orbs {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
+  .contact-card::before {
+    content: ""; position: absolute; width: 500px; height: 500px; left: 50%; top: -60%;
+    transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent1) 30%, transparent), transparent 65%);
     pointer-events: none;
   }
-
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(90px);
-    opacity: 0.35;
-    will-change: transform;
-    transition: opacity 0.4s ease;
+  .contact-card > * { position: relative; }
+  .contact-card h2 {
+    font-family: var(--display); font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 1rem;
   }
-
-  html[data-theme="light"] .orb {
-    opacity: 0.2;
+  .contact-card p { color: var(--muted); margin: 0 auto; max-width: 460px; }
+  .email-copy {
+    display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.5rem;
+    font-family: var(--mono); font-size: 0.9rem; color: var(--text);
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 0.7rem 0.8rem 0.7rem 1rem; cursor: pointer;
+    transition: border-color 0.2s ease;
   }
-
-  .orb-1 {
-    width: 420px;
-    height: 420px;
-    background: var(--accent1);
-    top: -120px;
-    left: -100px;
-    transform: translateY(calc(var(--scroll-progress, 0) * 260px)) rotate(calc(var(--scroll-progress, 0) * 120deg));
+  .email-copy:hover { border-color: var(--accent1); }
+  .email-copy .copy-label {
+    font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 600;
+    padding: 0.25rem 0.55rem; border-radius: 6px; background: var(--surface-hover); color: var(--muted);
   }
+  .contact-links { display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap; margin-top: 2rem; }
 
-  .orb-2 {
-    width: 380px;
-    height: 380px;
-    background: var(--accent2);
-    top: 45%;
-    right: -140px;
-    transform: translateY(calc(var(--scroll-progress, 0) * -220px)) rotate(calc(var(--scroll-progress, 0) * -100deg));
+  footer {
+    max-width: 1080px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    padding: 2rem; color: var(--muted); font-size: 0.85rem;
+    border-top: 1px solid var(--border);
   }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--text); }
 
-  .orb-3 {
-    width: 320px;
-    height: 320px;
-    background: var(--accent3);
-    bottom: -140px;
-    left: 30%;
-    transform: translateY(calc(var(--scroll-progress, 0) * -180px)) scale(calc(1 + var(--scroll-progress, 0) * 0.25));
+  /* Responsive */
+  @media (max-width: 820px) {
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .projects { grid-template-columns: 1fr; }
+    .project-card.featured { grid-column: span 1; flex-direction: column; }
+    .project-card.featured .project-visual { min-height: 220px; border-right: 0; border-bottom: 1px solid var(--border); }
+  }
+  @media (max-width: 640px) {
+    .nav-inner { padding: 0.75rem 1.25rem; }
+    .nav-logo .logo-text { display: none; }
+    .nav-right { gap: 0.5rem; }
+    .nav-links a { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
+    main section { padding: 4rem 1.25rem; }
+    .hero { padding-top: 4rem !important; padding-bottom: 3rem !important; }
+    .hero-meta { gap: 1.5rem; margin-top: 3rem; }
+    .contact-card { padding: 3rem 1.25rem; }
+    .email-copy { font-size: 0.8rem; }
+    footer { justify-content: center; text-align: center; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .orb {
-      transform: none !important;
-    }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; }
+    .orb { transform: none !important; }
   }
 </style>
 </head>
-<body>
+<body class="no-js">
+<a href="#main" class="skip-link">Skip to content</a>
 
+<div class="bg-grid" aria-hidden="true"></div>
 <div class="bg-orbs" aria-hidden="true">
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
   <div class="orb orb-3"></div>
 </div>
+<div class="progress-bar" aria-hidden="true"></div>
 
-<div class="progress-bar" id="progressBar"></div>
-
-<nav>
-  <div class="nav-logo">RITESH PATEL</div>
-  <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#work">Work</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-  <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">◐</button>
+<nav aria-label="Primary">
+  <div class="nav-inner">
+    <a href="#top" class="nav-logo" aria-label="Ritesh Patel, back to top">
+      <span class="logo-mark">RP</span>
+      <span class="logo-text">Ritesh Patel</span>
+    </a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">◐</button>
+    </div>
+  </div>
 </nav>
 
+<main id="main">
+
 <!-- Hero -->
-<section class="hero">
-  <div class="eyebrow">Available for work</div>
-  <h1 class="hero-name">Ritesh Patel</h1>
-  <div class="hero-role" data-text="FULL-STACK DEVELOPER">FULL-STACK DEVELOPER</div>
-  <p class="hero-desc">
-    I build fast, accessible interfaces with a focus on motion and detail.
-    Currently studying software development at SAIT.
+<section class="hero" id="top">
+  <div class="status reveal"><span class="status-dot"></span>Open to junior developer roles</div>
+  <h1 class="hero-name reveal" style="--d:.05s">Ritesh<br><span class="gradient-text">Patel</span></h1>
+  <div class="hero-role reveal" style="--d:.1s" aria-label="Full-stack developer">
+    <span class="prompt">&gt;</span><span id="roleText">FULL-STACK DEVELOPER</span><span class="cursor" aria-hidden="true"></span>
+  </div>
+  <p class="hero-desc reveal" style="--d:.15s">
+    I build <strong>full-stack web apps</strong> with React, Next.js, TypeScript and Supabase —
+    from database design and security to the interface people actually touch. SAIT Software Development graduate, based in Calgary.
   </p>
-  <div class="hero-actions">
-    <a href="#work" class="btn btn-primary">View work →</a>
+  <div class="hero-actions reveal" style="--d:.2s">
+    <a href="#work" class="btn btn-primary">View my work <span class="arrow">→</span></a>
     <a href="#contact" class="btn btn-ghost">Get in touch</a>
+  </div>
+  <div class="hero-meta reveal" style="--d:.25s">
+    <div class="meta-item"><div class="label">Based in</div><div class="value">Calgary, AB</div></div>
+    <div class="meta-item"><div class="label">Education</div><div class="value">SAIT — Software Development</div></div>
+    <div class="meta-item"><div class="label">GPA</div><div class="value">3.56 · Dean's Honour List</div></div>
+    <div class="meta-item"><div class="label">Shipped</div><div class="value">4 full-stack apps</div></div>
   </div>
 </section>
 
 <!-- About -->
 <section id="about">
-  <div class="eyebrow reveal">About</div>
-  <p class="about-text reveal">
-    I'm a <strong>developer and designer</strong> who likes turning ideas into
-    interfaces people enjoy using. I care about the small details — the
-    hover state that feels right, the animation that doesn't get in the way,
-    the layout that just makes sense. Outside of code, I'm usually
-    <strong>exploring new tools and tinkering on side projects</strong>.
-  </p>
+  <div class="section-head">
+    <div>
+      <p class="eyebrow reveal">01 — About</p>
+      <h2 class="section-title reveal">Turning ideas into interfaces people enjoy.</h2>
+    </div>
+  </div>
+  <div class="about-grid">
+    <div>
+      <p class="about-text reveal">
+        I'm a <strong>developer and designer</strong> who cares about the details — the hover
+        state that feels right, the animation that doesn't get in the way, the layout that just makes sense.
+      </p>
+      <p class="about-text reveal" style="--d:.1s">
+        I led <strong>back-end and database development</strong> for a client-commissioned e-commerce
+        capstone deployed to Azure, and shipped a collector marketplace, a bowling booking system and a
+        fitness tracker. Outside of code, I'm usually tinkering on side projects — lately, a browser game.
+      </p>
+    </div>
+    <div class="info-card reveal" style="--d:.15s">
+      <div class="info-row">
+        <div class="info-icon" aria-hidden="true">🎓</div>
+        <div><div class="info-title">Diploma in Software Development</div><div class="info-sub">SAIT · 2025–2026 · GPA 3.56, Dean's Honour List</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon" aria-hidden="true">⚡</div>
+        <div><div class="info-title">Full-stack web</div><div class="info-sub">React, Next.js, TypeScript, Node.js, Supabase/PostgreSQL</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon" aria-hidden="true">✓</div>
+        <div><div class="info-title">Certifications</div><div class="info-sub">Git Essentials · C Programming</div></div>
+      </div>
+    </div>
+  </div>
 </section>
 
-<div class="marquee">
+<div class="marquee" aria-label="Tech stack">
   <div class="marquee-track" id="marqueeTrack">
     <div class="marquee-set">
-      <span>HTML</span><span>CSS</span><span>JavaScript</span><span>React</span><span>Node.js</span><span>Figma</span><span>Git</span>
+      <span>TypeScript</span><span>JavaScript</span><span>React</span><span>Next.js</span><span>Tailwind CSS</span><span>Node.js</span><span>Supabase</span><span>PostgreSQL</span><span>Azure</span><span>Python</span><span>Java</span><span>C#</span><span>Figma</span><span>Git</span>
     </div>
   </div>
 </div>
 
 <!-- Work -->
 <section id="work">
-  <div class="eyebrow reveal">Selected work</div>
-  <div class="bento">
-    <div class="project-card wide reveal">
-      <div>
-        <div class="project-tag">Team project</div>
-        <h3>Layrd — Capstone Project</h3>
-        <p>Cake-in-a-can & espresso shots storefront, built as a SAIT capstone team project.</p>
-      </div>
-      <a href="https://layrd.vercel.app" target="_blank" rel="noopener" class="project-link">View project →</a>
+  <div class="section-head">
+    <div>
+      <p class="eyebrow reveal">02 — Selected work</p>
+      <h2 class="section-title reveal">Things I've built.</h2>
     </div>
+    <p class="section-note reveal">More on <a href="https://github.com/RiteshPatel17" target="_blank" rel="noopener">GitHub ↗</a></p>
+  </div>
+
+  <div class="projects">
+
+    <!-- Project: Layrd -->
+    <article class="project-card featured reveal" style="--card-accent:#7f5af0; --card-accent-2:#ff8906;">
+      <div class="project-visual" aria-hidden="true"><span class="visual-label">Layrd</span></div>
+      <div class="project-body">
+        <div class="project-top">
+          <span class="project-tag">Capstone · Back-end &amp; database lead</span>
+          <span class="project-num">01</span>
+        </div>
+        <h3>Layrd — E-Commerce Web Application</h3>
+        <p>Client-commissioned dessert storefront built by a team of 3 and deployed to Microsoft Azure for a real client.</p>
+        <ul class="project-points">
+          <li>Built the back end and PostgreSQL database for catalogue, cart, checkout and orders</li>
+          <li>Enabled Row Level Security on every table and fixed a view that bypassed permissions before launch</li>
+          <li>Set up the team's Git workflow — feature branches, PRs and code review</li>
+        </ul>
+        <div class="tags"><span>Next.js</span><span>TypeScript</span><span>Supabase</span><span>PostgreSQL</span><span>REST APIs</span><span>Azure</span></div>
+        <a href="https://layrd.vercel.app" target="_blank" rel="noopener" class="project-link stretched">View live site <span class="arrow">↗</span></a>
+      </div>
+    </article>
+
+    <!-- Project: Wheel Trade -->
+    <article class="project-card reveal" style="--card-accent:#ff8906; --card-accent-2:#e53170;">
+      <div class="project-visual" aria-hidden="true"><span class="visual-label">Wheel Trade</span></div>
+      <div class="project-body">
+        <div class="project-top">
+          <span class="project-tag">Marketplace · Full-stack</span>
+          <span class="project-num">02</span>
+        </div>
+        <h3>Wheel Trade — Collector Marketplace</h3>
+        <p>A peer-to-peer marketplace where Hot Wheels collectors catalogue, list and trade their collections.</p>
+        <ul class="project-points">
+          <li>Barcode-scan cataloguing replaces slow manual entry</li>
+          <li>Listings, search, real-time chat and forums</li>
+          <li>Google Sign-In with role-based access in Supabase</li>
+        </ul>
+        <div class="tags"><span>React</span><span>Next.js</span><span>Tailwind</span><span>Supabase</span><span>Google OAuth</span></div>
+        <a href="https://github.com/RiteshPatel17" target="_blank" rel="noopener" class="project-link stretched">View on GitHub <span class="arrow">↗</span></a>
+      </div>
+    </article>
+
+    <!-- Project: Bowling Booking System -->
+    <article class="project-card reveal" style="--card-accent:#3da9fc; --card-accent-2:#7f5af0; --d:.1s">
+      <div class="project-visual" aria-hidden="true"><span class="visual-label">Strike</span></div>
+      <div class="project-body">
+        <div class="project-top">
+          <span class="project-tag">Booking platform</span>
+          <span class="project-num">03</span>
+        </div>
+        <h3>Bowling Booking System</h3>
+        <p>Online lane reservations for a bowling alley that previously only took walk-ins.</p>
+        <ul class="project-points">
+          <li>Lane-pairing logic for shared pinsetters (1-2, 3-4, 5-6) prevents double-booking</li>
+          <li>Automatic 5-pin / 10-pin lane validation — no manual reassignment by staff</li>
+        </ul>
+        <div class="tags"><span>React</span><span>Next.js</span><span>Tailwind</span><span>Node.js</span></div>
+        <a href="https://github.com/RiteshPatel17" target="_blank" rel="noopener" class="project-link stretched">View on GitHub <span class="arrow">↗</span></a>
+      </div>
+    </article>
+
+    <!-- Project: Grind Log -->
+    <article class="project-card reveal" style="--card-accent:#2cb67d; --card-accent-2:#3da9fc;">
+      <div class="project-visual" aria-hidden="true"><span class="visual-label">Grind Log</span></div>
+      <div class="project-body">
+        <div class="project-top">
+          <span class="project-tag">Fitness · Full-stack</span>
+          <span class="project-num">04</span>
+        </div>
+        <h3>Grind Log — Fitness &amp; Nutrition Tracker</h3>
+        <p>Workout and nutrition tracking with progress charts.</p>
+        <ul class="project-points">
+          <li>Custom routines with saved sets, reps and layouts</li>
+          <li>Third-party nutrition API for automatic daily macros</li>
+          <li>Interactive weight dashboard with dynamic charts</li>
+        </ul>
+        <div class="tags"><span>React</span><span>Next.js</span><span>Tailwind</span><span>REST APIs</span></div>
+        <a href="https://github.com/RiteshPatel17" target="_blank" rel="noopener" class="project-link stretched">View on GitHub <span class="arrow">↗</span></a>
+      </div>
+    </article>
+
+    <!-- Project: Card Shop Tycoon -->
+    <article class="project-card reveal" style="--card-accent:#7f5af0; --card-accent-2:#2cb67d; --d:.1s">
+      <div class="project-visual" aria-hidden="true">
+        <div class="mini-cards"><i></i><i></i><i></i></div>
+        <span class="visual-label">Card Shop</span>
+      </div>
+      <div class="project-body">
+        <div class="project-top">
+          <span class="project-tag">Side project · Browser game</span>
+          <span class="project-num">05</span>
+        </div>
+        <h3>Card Shop Tycoon</h3>
+        <p>A first-person trading card shop simulator — stock shelves, open packs, collect and duel with cards.</p>
+        <ul class="project-points">
+          <li>Collectible card system with interactive duels</li>
+          <li>Daily missions and login bonus for player retention</li>
+          <li>Built for itch.io and CrazyGames</li>
+        </ul>
+        <div class="tags"><span>JavaScript</span><span>HTML5 Canvas</span><span>Game design</span></div>
+        <!-- Add the live game URL when it's published:
+        <a href="GAME_URL" target="_blank" rel="noopener" class="project-link stretched">Play the game <span class="arrow">↗</span></a> -->
+        <span class="project-status">Coming soon to itch.io</span>
+      </div>
+    </article>
+
+    <!--
+      TEMPLATE — copy this block to add another project.
+      Change --card-accent / --card-accent-2 for the cover colours.
+
+    <article class="project-card reveal" style="--card-accent:#ff8906; --card-accent-2:#2cb67d;">
+      <div class="project-visual" aria-hidden="true"><span class="visual-label">Name</span></div>
+      <div class="project-body">
+        <div class="project-top">
+          <span class="project-tag">Type · Solo</span>
+          <span class="project-num">06</span>
+        </div>
+        <h3>Project name</h3>
+        <p>One-line description of what it is.</p>
+        <ul class="project-points">
+          <li>Key feature or result</li>
+          <li>Key feature or result</li>
+        </ul>
+        <div class="tags"><span>Tech</span><span>Tech</span></div>
+        <a href="URL" target="_blank" rel="noopener" class="project-link stretched">View project <span class="arrow">↗</span></a>
+      </div>
+    </article>
+    -->
+
   </div>
 </section>
 
 <!-- Contact -->
 <section id="contact">
   <div class="contact-card reveal">
-    <div class="eyebrow">Get in touch</div>
+    <p class="eyebrow">03 — Contact</p>
     <h2>Let's build something.</h2>
-    <p style="color: var(--muted); margin: 0;">
-      Open to internships and freelance work — reach out at
-      <strong>patelriteshkumarh@gmail.com</strong>
-    </p>
+    <p>Open to junior developer roles, internships and freelance work. I usually reply within a day.</p>
+    <button class="email-copy" id="emailCopy" type="button" aria-label="Copy email address">
+      patelriteshkumarh@gmail.com <span class="copy-label" id="copyLabel">Copy</span>
+    </button>
     <div class="contact-links">
-      <a href="mailto:patelriteshkumarh@gmail.com" class="btn btn-primary">Email me</a>
-      <a href="https://www.linkedin.com/in/riteshpatel1704" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn</a>
-      <a href="https://github.com/riteshpatel1704" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
+      <a href="mailto:patelriteshkumarh@gmail.com" class="btn btn-primary">Email me <span class="arrow">→</span></a>
+      <a href="https://www.linkedin.com/in/riteshpatel1704" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn ↗</a>
+      <a href="https://github.com/RiteshPatel17" target="_blank" rel="noopener" class="btn btn-ghost">GitHub ↗</a>
     </div>
   </div>
 </section>
 
-<footer>Built by Ritesh Patel · 2026</footer>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<footer>
+  <span>© <span id="year">2026</span> Ritesh Patel · Built by hand in Calgary</span>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
 <script>
-  // Theme toggle and nav behavior must work even if the Motion CDN is
-  // slow, blocked, or offline — so they're wired up unconditionally,
-  // before anything that touches the `Motion` global is attempted.
+  document.body.classList.remove('no-js');
   const root = document.documentElement;
-  const toggle = document.getElementById('themeToggle');
-  const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-  root.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
-  toggle.addEventListener('click', () => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Theme toggle (remembered between visits)
+  document.getElementById('themeToggle').addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
   });
 
-  // Active-section highlight in the nav, plain IntersectionObserver —
-  // no animation library dependency.
-  const navLinks = document.querySelectorAll('.nav-links a');
-  const sections = Array.from(navLinks)
-    .map((a) => document.querySelector(a.getAttribute('href')))
-    .filter(Boolean);
+  document.getElementById('year').textContent = new Date().getFullYear();
 
-  if (sections.length && 'IntersectionObserver' in window) {
+  // Scroll progress: drives the top bar and background orbs
+  let ticking = false;
+  function updateScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? window.scrollY / max : 0;
+    root.style.setProperty('--scroll-progress', progress.toFixed(4));
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(updateScroll); ticking = true; }
+  }, { passive: true });
+  updateScroll();
+
+  // Reveal elements as they scroll into view
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('in'));
+  }
+
+  // Highlight the nav link for the section in view
+  const navLinks = document.querySelectorAll('.nav-links a');
+  if ('IntersectionObserver' in window) {
     const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${entry.target.id}`));
+        navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    sections.forEach((s) => sectionObserver.observe(s));
+    navLinks.forEach((a) => {
+      const section = document.querySelector(a.getAttribute('href'));
+      if (section) sectionObserver.observe(section);
+    });
   }
 
-  // Scroll-linked background orbs — plain scroll listener updating a
-  // CSS custom property, rAF-throttled. No dependency on the Motion
-  // CDN, so the background keeps animating even if that script fails.
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduceMotion) {
-    let ticking = false;
-    const updateScrollProgress = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? window.scrollY / max : 0;
-      root.style.setProperty('--scroll-progress', progress.toFixed(4));
-      ticking = false;
-    };
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(updateScrollProgress);
-        ticking = true;
-      }
-    }, { passive: true });
-    updateScrollProgress();
-  }
-
-  // Seamless tech-stack marquee: clone the one real skill group enough
-  // times to always cover 2x the visible width, and drive the loop by
-  // a measured pixel distance (not a hardcoded -50%) so it never runs
-  // out of content mid-loop, at any screen size.
+  // Seamless marquee: clone the skill set enough times to fill 2x the width
   (function setupMarquee() {
     const track = document.getElementById('marqueeTrack');
-    if (!track) return;
-    const wrap = track.parentElement;
     const original = track.querySelector('.marquee-set');
-    if (!original) return;
-
     function build() {
       track.querySelectorAll('.marquee-set').forEach((el, i) => { if (i > 0) el.remove(); });
-      const gapPx = parseFloat(getComputedStyle(track).columnGap) || 0;
-      const setWidth = original.getBoundingClientRect().width;
-      if (!setWidth) return;
-      const distance = setWidth + gapPx;
-      track.style.setProperty('--marquee-distance', `${distance}px`);
-
-      let total = setWidth;
-      while (total < wrap.clientWidth * 2) {
-        track.appendChild(original.cloneNode(true));
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const width = original.getBoundingClientRect().width;
+      if (!width) return;
+      const distance = width + gap;
+      track.style.setProperty('--marquee-distance', distance + 'px');
+      let total = width;
+      while (total < track.parentElement.clientWidth * 2) {
+        const clone = original.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        track.appendChild(clone);
         total += distance;
       }
     }
-
-    build();
-
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(build, 200);
-    });
+    document.fonts ? document.fonts.ready.then(build) : build();
+    let timer;
+    window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(build, 200); });
   })();
 
-  if (typeof Motion === 'undefined') {
-    // Motion never loaded (CDN blocked/offline) — make sure every
-    // .reveal element is still visible instead of stuck at opacity: 0.
-    document.querySelectorAll('.reveal').forEach((el) => { el.style.opacity = '1'; });
-  } else {
-    const { animate, inView, stagger, scroll } = Motion;
-
-    // This CDN build doesn't ship a `hover()` gesture helper, so hover
-    // interactions are wired via native pointer events driving animate().
-    function hover(selector, { onHoverStart, onHoverEnd }) {
-      document.querySelectorAll(selector).forEach((el) => {
-        el.addEventListener('mouseenter', (e) => onHoverStart({ currentTarget: el }));
-        el.addEventListener('mouseleave', (e) => onHoverEnd({ currentTarget: el }));
-      });
-    }
-
-    // Scroll progress bar
-    scroll(animate('#progressBar', { scaleX: [0, 1] }, { ease: 'linear' }));
-
-    // Scroll-triggered reveals — sections fade + rise once, staggered
-    // for groups like the project cards.
-    inView('.hero-name, .hero-role, .hero-desc, .hero-actions', (info) => {
-      animate(info.target, { opacity: [0, 1], y: [16, 0] }, { duration: 0.6, easing: [0.16, 1, 0.3, 1] });
-    }, { amount: 0.6 });
-
-    document.querySelectorAll('section').forEach((section) => {
-      const items = section.querySelectorAll('.reveal');
-      if (!items.length) return;
-      inView(section, () => {
-        animate(items, { opacity: [0, 1], y: [24, 0] }, { delay: stagger(0.12), duration: 0.7, easing: [0.16, 1, 0.3, 1] });
-      }, { amount: 0.3 });
-    });
-
-    // Hover: buttons lift and scale slightly
-    hover('.btn', {
-      onHoverStart: (e) => animate(e.currentTarget, { scale: 1.04, y: -2 }, { duration: 0.2 }),
-      onHoverEnd: (e) => animate(e.currentTarget, { scale: 1, y: 0 }, { duration: 0.2 })
-    });
-
-    // Hover: project cards lift with a soft shadow-like border glow
-    hover('.project-card', {
-      onHoverStart: (e) => animate(e.currentTarget, { scale: 1.015, y: -4 }, { duration: 0.25 }),
-      onHoverEnd: (e) => animate(e.currentTarget, { scale: 1, y: 0 }, { duration: 0.25 })
-    });
-
-    // Hover: nav links fade brighter
-    hover('.nav-links a', {
-      onHoverStart: (e) => animate(e.currentTarget, { opacity: 1 }, { duration: 0.15 }),
-      onHoverEnd: (e) => animate(e.currentTarget, { opacity: 0.7 }, { duration: 0.15 })
-    });
-  }
-
-  // Scramble/decode effect on the role tagline
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const roleEl = document.querySelector('.hero-role');
-  const original = roleEl.dataset.text;
-  let scrambleInterval;
-  roleEl.addEventListener('mouseenter', () => {
-    let iteration = 0;
-    clearInterval(scrambleInterval);
-    scrambleInterval = setInterval(() => {
-      roleEl.textContent = original.split('').map((letter, index) => {
-        if (letter === ' ') return ' ';
-        if (index < iteration) return original[index];
-        return chars[Math.floor(Math.random() * chars.length)];
-      }).join('');
-      if (iteration >= original.length) clearInterval(scrambleInterval);
-      iteration += 1 / 2;
+  // Scramble/decode effect on the role line (runs once on load and on hover)
+  const roleEl = document.getElementById('roleText');
+  const roleText = roleEl.textContent;
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let scrambleTimer;
+  function scramble() {
+    if (reduceMotion) return;
+    let step = 0;
+    clearInterval(scrambleTimer);
+    scrambleTimer = setInterval(() => {
+      let output = '';
+      for (let i = 0; i < roleText.length; i++) {
+        if (roleText[i] === ' ' || i < step) output += roleText[i];
+        else output += letters[Math.floor(Math.random() * letters.length)];
+      }
+      roleEl.textContent = output;
+      step += 0.5;
+      if (step > roleText.length) { clearInterval(scrambleTimer); roleEl.textContent = roleText; }
     }, 30);
+  }
+  setTimeout(scramble, 400);
+  roleEl.parentElement.addEventListener('mouseenter', scramble);
+
+  // Copy email to clipboard
+  const emailBtn = document.getElementById('emailCopy');
+  const copyLabel = document.getElementById('copyLabel');
+  emailBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('patelriteshkumarh@gmail.com');
+      copyLabel.textContent = 'Copied!';
+    } catch (e) {
+      window.location.href = 'mailto:patelriteshkumarh@gmail.com';
+    }
+    setTimeout(() => { copyLabel.textContent = 'Copy'; }, 1800);
   });
 </script>
-
 </body>
 </html>
